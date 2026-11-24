@@ -12,7 +12,19 @@ class Transaksi extends Model
         'total_harga',
         'bayar',
         'kembalian',
+        'metode_bayar',
+        'no_referensi',
     ];
+
+    public function getMetodeBayarLabelAttribute(): string
+    {
+        return match ($this->metode_bayar) {
+            'qris'     => 'QRIS',
+            'transfer' => 'Transfer Bank',
+            'debit'    => 'Kartu Debit',
+            default    => 'Tunai (Cash)',
+        };
+    }
 
     public function items()
     {

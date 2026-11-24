@@ -49,6 +49,8 @@ class ApiController extends Controller
                     'total_harga'    => $t->total_harga,
                     'bayar'          => $t->bayar,
                     'kembalian'      => $t->kembalian,
+                    'metode_bayar'   => $t->metode_bayar ?? 'cash',
+                    'no_referensi'   => $t->no_referensi,
                     'pelanggan_nama' => $t->pelanggan ? $t->pelanggan->nama_pelanggan : 'Pelanggan Umum',
                     'pelanggan'      => $t->pelanggan,
                     'items'          => $t->items->map(function ($item) {
@@ -80,6 +82,8 @@ class ApiController extends Controller
             'total_harga'    => $t->total_harga,
             'bayar'          => $t->bayar,
             'kembalian'      => $t->kembalian,
+            'metode_bayar'   => $t->metode_bayar ?? 'cash',
+            'no_referensi'   => $t->no_referensi,
             'pelanggan_nama' => $t->pelanggan ? $t->pelanggan->nama_pelanggan : 'Pelanggan Umum',
             'pelanggan'      => $t->pelanggan,
             'items'          => $t->items->map(function ($item) {
@@ -103,7 +107,9 @@ class ApiController extends Controller
     {
         $validated = $request->validate([
             'pelanggan_id'        => 'nullable|exists:pelanggans,id',
-            'bayar'               => 'required|numeric|min:0',
+            'bayar'               => 'nullable|numeric|min:0',
+            'metode_bayar'        => 'nullable|in:cash,qris,transfer,debit',
+            'no_referensi'        => 'nullable|string|max:150',
             'items'               => 'required|array|min:1',
             'items.*.produk_id'   => 'required|exists:produks,id',
             'items.*.qty'         => 'required|integer|min:1',
@@ -111,7 +117,20 @@ class ApiController extends Controller
 
         $items       = $validated['items'];
         $pelangganId = $validated['pelanggan_id'] ?? null;
-        $bayar       = (float) $validated['bayar'];
+        $metodeBayar = $validated['metode_bayar'] ?? 'cash';
+        $noReferensi = isset($validated['no_referensi']) ? trim($validated['no_referensi']) : null;
+
+        if ($metodeBayar === 'transfer' && empty($noReferensi)) {
+            return response()->json([
+                'message' => 'Pilih bank dan masukkan nomor referensi bukti transfer!'
+            ], 422);
+        }
+
+        if ($metodeBayar === 'debit' && empty($noReferensi)) {
+            return response()->json([
+                'message' => 'Masukkan nomor kartu atau approval code EDC!'
+            ], 422);
+        }
 
         // Calculate total & validate stock
         $totalHarga = 0;
@@ -127,19 +146,28 @@ class ApiController extends Controller
             $totalHarga += $produk->harga * $item['qty'];
         }
 
-        if ($bayar < $totalHarga) {
-            return response()->json([
-                'message' => 'Uang pembayaran kurang dari total belanja!'
-            ], 422);
+        if ($metodeBayar === 'cash') {
+            $bayar = (float) ($validated['bayar'] ?? 0);
+            if ($bayar < $totalHarga) {
+                return response()->json([
+                    'message' => 'Uang pembayaran kurang dari total belanja!'
+                ], 422);
+            }
+            $kembalian = $bayar - $totalHarga;
+        } else {
+            $bayar     = (float) $totalHarga;
+            $kembalian = 0;
+            if ($metodeBayar === 'qris' && empty($noReferensi)) {
+                $noReferensi = 'QRIS-' . now()->format('YmdHis');
+            }
         }
 
-        $kembalian = $bayar - $totalHarga;
-        $noNota    = 'TRX-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -6));
+        $noNota = 'TRX-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -6));
 
         $trx          = null;
         $receiptItems = [];
 
-        DB::transaction(function () use ($produks, $pelangganId, $bayar, $totalHarga, $kembalian, $noNota, &$trx, &$receiptItems) {
+        DB::transaction(function () use ($produks, $pelangganId, $bayar, $totalHarga, $kembalian, $metodeBayar, $noReferensi, $noNota, &$trx, &$receiptItems) {
             // 1. Create main transaction record
             $trx = Transaksi::create([
                 'no_nota'      => $noNota,
@@ -147,6 +175,8 @@ class ApiController extends Controller
                 'total_harga'  => $totalHarga,
                 'bayar'        => $bayar,
                 'kembalian'    => $kembalian,
+                'metode_bayar' => $metodeBayar,
+                'no_referensi' => $noReferensi,
             ]);
 
             // 2. Decrement stock and insert transaction items
@@ -183,6 +213,9 @@ class ApiController extends Controller
             'total_harga'    => $totalHarga,
             'bayar'          => $bayar,
             'kembalian'      => $kembalian,
+            'metode_bayar'   => $metodeBayar,
+            'no_referensi'   => $noReferensi,
+            'kasir_nama'     => auth()->user()?->name ?? 'Kasir Maju Jaya',
             'pelanggan_nama' => $trx->pelanggan ? $trx->pelanggan->nama_pelanggan : 'Pelanggan Umum',
             'pelanggan'      => $trx->pelanggan,
             'items'          => $receiptItems,

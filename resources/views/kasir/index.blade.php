@@ -79,37 +79,143 @@
                         <span id="cartTotal" class="font-extrabold text-xl text-brand-700">Rp 0</span>
                     </div>
 
-                    {{-- Payment Input --}}
-                    <div class="space-y-1">
-                        <label class="block text-xs font-semibold text-slate-600">Uang Bayar (Rp)</label>
-                        <div class="relative">
-                            <span class="absolute left-3 top-2.5 text-xs text-slate-500 font-bold">Rp</span>
-                            <input type="number" id="payAmountInput" oninput="calculateChange()"
-                                placeholder="0"
-                                class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg font-bold text-slate-900 text-base focus:ring-2 focus:ring-brand-500 outline-none">
+                    {{-- Pilihan Metode Pembayaran --}}
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-600">Metode Pembayaran</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                            <button type="button" id="payMethod-cash" onclick="selectPaymentMethod('cash')"
+                                class="pay-method-btn px-2 py-2 rounded-lg border-2 border-brand-600 bg-brand-50 text-brand-700 text-xs font-bold flex flex-col items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-money-bill-wave text-sm"></i>
+                                <span>Tunai</span>
+                            </button>
+                            <button type="button" id="payMethod-qris" onclick="selectPaymentMethod('qris')"
+                                class="pay-method-btn px-2 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-qrcode text-sm"></i>
+                                <span>QRIS</span>
+                            </button>
+                            <button type="button" id="payMethod-transfer" onclick="selectPaymentMethod('transfer')"
+                                class="pay-method-btn px-2 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-building-columns text-sm"></i>
+                                <span>Transfer</span>
+                            </button>
+                            <button type="button" id="payMethod-debit" onclick="selectPaymentMethod('debit')"
+                                class="pay-method-btn px-2 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-credit-card text-sm"></i>
+                                <span>Debit</span>
+                            </button>
                         </div>
                     </div>
 
-                    {{-- Quick Pay Buttons --}}
-                    <div class="grid grid-cols-4 gap-1.5 pt-1">
-                        <button onclick="setQuickPay('pas')"
-                            class="text-xs bg-white hover:bg-slate-100 border border-slate-300 py-1.5 rounded font-medium text-slate-700 transition">Uang Pas</button>
-                        <button onclick="setQuickPay(1000000)"
-                            class="text-xs bg-white hover:bg-slate-100 border border-slate-300 py-1.5 rounded font-medium text-slate-700 transition">1 Juta</button>
-                        <button onclick="setQuickPay(5000000)"
-                            class="text-xs bg-white hover:bg-slate-100 border border-slate-300 py-1.5 rounded font-medium text-slate-700 transition">5 Juta</button>
-                        <button onclick="setQuickPay(10000000)"
-                            class="text-xs bg-white hover:bg-slate-100 border border-slate-300 py-1.5 rounded font-medium text-slate-700 transition">10 Juta</button>
+                    {{-- Panel 1: Tunai (Cash) --}}
+                    <div id="paymentPanel-cash" class="payment-panel space-y-2.5">
+                        <div class="space-y-1">
+                            <label class="block text-xs font-semibold text-slate-600">Uang Bayar (Rp)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-xs text-slate-500 font-bold">Rp</span>
+                                <input type="number" id="payAmountInput" oninput="calculateChange()"
+                                    placeholder="0"
+                                    class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg font-bold text-slate-900 text-base focus:ring-2 focus:ring-brand-500 outline-none bg-white">
+                            </div>
+                        </div>
+
+                        {{-- Quick Pay Buttons --}}
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button type="button" onclick="setQuickPay('pas')"
+                                class="text-xs bg-white hover:bg-slate-100 border border-slate-300 py-1.5 rounded font-medium text-slate-700 transition">Uang Pas</button>
+                            <button type="button" onclick="setQuickPay(1000000)"
+                                class="text-xs bg-white hover:bg-slate-100 border border-slate-300 py-1.5 rounded font-medium text-slate-700 transition">1 Juta</button>
+                            <button type="button" onclick="setQuickPay(5000000)"
+                                class="text-xs bg-white hover:bg-slate-100 border border-slate-300 py-1.5 rounded font-medium text-slate-700 transition">5 Juta</button>
+                            <button type="button" onclick="setQuickPay(10000000)"
+                                class="text-xs bg-white hover:bg-slate-100 border border-slate-300 py-1.5 rounded font-medium text-slate-700 transition">10 Juta</button>
+                        </div>
+
+                        {{-- Change --}}
+                        <div class="flex justify-between items-center text-sm pt-1">
+                            <span class="text-slate-600">Kembalian:</span>
+                            <span id="changeDisplay" class="font-bold text-slate-500">Rp 0</span>
+                        </div>
                     </div>
 
-                    {{-- Change --}}
-                    <div class="flex justify-between items-center text-sm pt-1">
-                        <span class="text-slate-600">Kembalian:</span>
-                        <span id="changeDisplay" class="font-bold text-slate-500">Rp 0</span>
+                    {{-- Panel 2: QRIS --}}
+                    <div id="paymentPanel-qris" class="payment-panel hidden">
+                        <div class="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-qrcode text-brand-600"></i> Pembayaran QRIS Dinamis
+                                </span>
+                                <span id="qrisStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-700">
+                                    Siap Scan
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-500">
+                                Tampilkan kode QRIS di layar agar pembeli dapat melakukan scan sesuai nominal belanja.
+                            </p>
+                            <button type="button" onclick="openQrisModal()"
+                                class="w-full py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-expand"></i> Tampilkan QR Code QRIS
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Panel 3: Transfer Bank --}}
+                    <div id="paymentPanel-transfer" class="payment-panel hidden space-y-2.5">
+                        <div class="p-3 bg-white border border-slate-200 rounded-lg space-y-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Bank Tujuan</label>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <button type="button" id="bankBtn-BCA" onclick="selectTransferBank('BCA')"
+                                        class="bank-select-btn py-1.5 px-2 rounded-lg border-2 border-brand-600 bg-brand-50 text-brand-700 text-xs font-bold transition">
+                                        BCA
+                                    </button>
+                                    <button type="button" id="bankBtn-Mandiri" onclick="selectTransferBank('Mandiri')"
+                                        class="bank-select-btn py-1.5 px-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+                                        Mandiri
+                                    </button>
+                                    <button type="button" id="bankBtn-BRI" onclick="selectTransferBank('BRI')"
+                                        class="bank-select-btn py-1.5 px-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+                                        BRI
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-2 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between text-xs">
+                                <div>
+                                    <div id="bankAccountLabel" class="font-mono font-bold text-slate-800">BCA • 8010-4455-88</div>
+                                    <div class="text-[10px] text-slate-500">a.n. Toko Elektronik Maju Jaya</div>
+                                </div>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Aktif</span>
+                            </div>
+
+                            <div>
+                                <label for="transferRefInput" class="block text-xs font-semibold text-slate-600 mb-1">No. Referensi / Bukti Transfer</label>
+                                <input type="text" id="transferRefInput"
+                                    placeholder="Contoh: TRF-24098812"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Panel 4: Kartu Debit EDC --}}
+                    <div id="paymentPanel-debit" class="payment-panel hidden space-y-2">
+                        <div class="p-3 bg-white border border-slate-200 rounded-lg space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-credit-card text-brand-600"></i> Mesin EDC Kartu Debit
+                                </span>
+                                <span class="text-[10px] text-slate-400">Nominal Pas</span>
+                            </div>
+                            <div>
+                                <label for="debitRefInput" class="block text-xs font-semibold text-slate-600 mb-1">No. Kartu (4 Digit Akhir) / Approval Code EDC</label>
+                                <input type="text" id="debitRefInput"
+                                    placeholder="Contoh: 4589 / APPR-991024"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Checkout Button --}}
-                    <button onclick="processCheckout()"
+                    <button type="button" onclick="processCheckout()"
                         class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-print"></i> Proses &amp; Cetak Struk
                     </button>
@@ -384,6 +490,55 @@
 </div>
 
 {{-- ======================================================
+     MODAL: QR CODE QRIS DINAMIS
+     ====================================================== --}}
+<div id="modalQris" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
+        <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-rose-600 text-white font-extrabold text-xs tracking-wider">QRIS</span>
+                <h3 class="font-bold text-sm">Scan Pembayaran QRIS</h3>
+            </div>
+            <button type="button" onclick="closeModal('modalQris')" class="text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div class="p-5 text-center space-y-3 bg-gradient-to-b from-slate-50 to-white">
+            <div>
+                <div class="font-extrabold text-sm text-slate-900 tracking-wide">TOKO ELEKTRONIK MAJU JAYA</div>
+                <div class="text-[11px] font-mono text-slate-500">NMID: ID1026000881234 • A01</div>
+            </div>
+
+            <div class="inline-block p-3 bg-white rounded-2xl shadow-md border-2 border-slate-200">
+                <canvas id="qrisCanvas" width="210" height="210" class="mx-auto block rounded"></canvas>
+            </div>
+
+            <div class="p-3 rounded-xl bg-brand-50 border border-brand-100">
+                <div class="text-[11px] text-brand-700 font-semibold uppercase tracking-wider">Total Pembayaran</div>
+                <div id="qrisModalTotal" class="text-xl font-extrabold text-brand-900 mt-0.5">Rp 0</div>
+                <div id="qrisModalRef" class="text-[10px] font-mono text-slate-500 mt-1">REF: -</div>
+            </div>
+
+            <p class="text-[11px] text-slate-500">
+                Silakan scan menggunakan aplikasi Mobile Banking, GoPay, OVO, DANA, atau ShopeePay.
+            </p>
+        </div>
+
+        <div class="p-4 bg-slate-50 border-t border-slate-200 flex gap-2">
+            <button type="button" onclick="closeModal('modalQris')"
+                class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-xl text-xs transition">
+                Tutup
+            </button>
+            <button type="button" onclick="confirmQrisPayment()"
+                class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-md">
+                <i class="fa-solid fa-circle-check"></i> Pembayaran Diterima &amp; Cetak Struk
+            </button>
+        </div>
+    </div>
+</div>
+
+{{-- ======================================================
      MODAL: STRUK PEMBAYARAN
      ====================================================== --}}
 <div id="receiptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -428,6 +583,16 @@ let produks     = [];
 let pelanggans  = [];
 let transaksis  = [];
 let cart        = [];
+let selectedPaymentMethod = 'cash';
+let selectedTransferBank  = 'BCA';
+let currentQrisRef        = '';
+let qrisConfirmed         = false;
+
+const BANK_ACCOUNTS = {
+    BCA:     'BCA • 8010-4455-88',
+    Mandiri: 'Mandiri • 135-00-8899776-5',
+    BRI:     'BRI • 0022-01-004455-30-2',
+};
 
 const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
@@ -493,6 +658,9 @@ function extractKategoris(produks_arr) {
 
 // ==================== TAB NAVIGATION ====================
 function switchTab(tabName) {
+    if (window.CURRENT_USER && window.CURRENT_USER.role !== 'admin' && tabName !== 'kasir') {
+        tabName = 'kasir';
+    }
     sessionStorage.setItem('activeTab', tabName);
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
     const target = document.getElementById(`tab-${tabName}`);
@@ -748,18 +916,201 @@ function setQuickPay(value) {
     calculateChange();
 }
 
+// ==================== MULTI-METODE PEMBAYARAN ====================
+function formatMetodeBayar(metode) {
+    switch (metode) {
+        case 'qris':     return 'QRIS';
+        case 'transfer': return 'Transfer Bank';
+        case 'debit':    return 'Kartu Debit';
+        default:         return 'Tunai (Cash)';
+    }
+}
+
+function selectPaymentMethod(method) {
+    selectedPaymentMethod = method;
+
+    document.querySelectorAll('.pay-method-btn').forEach(btn => {
+        btn.classList.remove('border-2', 'border-brand-600', 'bg-brand-50', 'text-brand-700', 'font-bold');
+        btn.classList.add('border', 'border-slate-300', 'bg-white', 'text-slate-600', 'font-semibold');
+    });
+
+    const activeBtn = document.getElementById(`payMethod-${method}`);
+    if (activeBtn) {
+        activeBtn.classList.remove('border', 'border-slate-300', 'bg-white', 'text-slate-600', 'font-semibold');
+        activeBtn.classList.add('border-2', 'border-brand-600', 'bg-brand-50', 'text-brand-700', 'font-bold');
+    }
+
+    document.querySelectorAll('.payment-panel').forEach(panel => panel.classList.add('hidden'));
+    const activePanel = document.getElementById(`paymentPanel-${method}`);
+    if (activePanel) activePanel.classList.remove('hidden');
+
+    if (method === 'qris' && cart.length > 0) {
+        openQrisModal();
+    }
+}
+
+function selectTransferBank(bank) {
+    selectedTransferBank = bank;
+    document.querySelectorAll('.bank-select-btn').forEach(btn => {
+        btn.classList.remove('border-2', 'border-brand-600', 'bg-brand-50', 'text-brand-700', 'font-bold');
+        btn.classList.add('border', 'border-slate-300', 'bg-white', 'text-slate-700', 'font-semibold');
+    });
+
+    const activeBtn = document.getElementById(`bankBtn-${bank}`);
+    if (activeBtn) {
+        activeBtn.classList.remove('border', 'border-slate-300', 'bg-white', 'text-slate-700', 'font-semibold');
+        activeBtn.classList.add('border-2', 'border-brand-600', 'bg-brand-50', 'text-brand-700', 'font-bold');
+    }
+
+    const label = document.getElementById('bankAccountLabel');
+    if (label && BANK_ACCOUNTS[bank]) {
+        label.innerText = BANK_ACCOUNTS[bank];
+    }
+}
+
+function openQrisModal() {
+    if (cart.length === 0) {
+        showToast('Tambahkan barang ke keranjang terlebih dahulu!', 'warning');
+        return;
+    }
+
+    const total = cart.reduce((sum, i) => sum + (i.harga * i.qty), 0);
+    if (!currentQrisRef) {
+        currentQrisRef = 'QRIS-' + Date.now().toString().slice(-8);
+    }
+
+    const totalEl = document.getElementById('qrisModalTotal');
+    const refEl   = document.getElementById('qrisModalRef');
+    if (totalEl) totalEl.innerText = formatRupiah(total);
+    if (refEl)   refEl.innerText   = `REF: ${currentQrisRef}`;
+
+    drawDynamicQris(`MAJUJAYA|${currentQrisRef}|${total}`);
+    openModal('modalQris');
+}
+
+function confirmQrisPayment() {
+    qrisConfirmed = true;
+    const badge = document.getElementById('qrisStatusBadge');
+    if (badge) {
+        badge.innerText = 'Terverifikasi';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-700';
+    }
+    closeModal('modalQris');
+    processCheckout();
+}
+
+function drawDynamicQris(payloadText) {
+    const canvas = document.getElementById('qrisCanvas');
+    if (!canvas) return;
+    const ctx  = canvas.getContext('2d');
+    const size = 25;
+    const cell = Math.floor(canvas.width / size);
+    const pad  = Math.floor((canvas.width - cell * size) / 2);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Deterministic hash seed from payloadText
+    let seed = 2166136261;
+    for (let i = 0; i < payloadText.length; i++) {
+        seed ^= payloadText.charCodeAt(i);
+        seed = Math.imul(seed, 16777619) >>> 0;
+    }
+    function nextBit() {
+        seed ^= seed << 13; seed >>>= 0;
+        seed ^= seed >> 17; seed >>>= 0;
+        seed ^= seed << 5;  seed >>>= 0;
+        return (seed & 1) === 1;
+    }
+
+    function isFinderZone(r, c) {
+        return (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
+    }
+
+    function drawFinder(r0, c0) {
+        for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const border = r === 0 || r === 6 || c === 0 || c === 6;
+                const inner  = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                if (border || inner) {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(pad + (c0 + c) * cell, pad + (r0 + r) * cell, cell, cell);
+                }
+            }
+        }
+    }
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    ctx.fillStyle = '#0f172a';
+    for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+            if (isFinderZone(r, c)) continue;
+            // Center logo zone
+            if (r >= 10 && r <= 14 && c >= 10 && c <= 14) continue;
+            // Timing patterns
+            if (r === 6 || c === 6) {
+                if ((r + c) % 2 === 0) ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+                continue;
+            }
+            if (nextBit()) {
+                ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+            }
+        }
+    }
+
+    // Center QRIS badge
+    const centerPos  = pad + 10 * cell;
+    const centerSize = 5 * cell;
+    ctx.fillStyle = '#e11d48';
+    ctx.fillRect(centerPos, centerPos, centerSize, centerSize);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 10px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('QRIS', centerPos + centerSize / 2, centerPos + centerSize / 2);
+}
+
 async function processCheckout() {
     if (cart.length === 0) {
         showToast('Keranjang belanja masih kosong!', 'error');
         return;
     }
 
-    const total    = cart.reduce((sum, i) => sum + (i.harga * i.qty), 0);
-    const payInput = parseFloat(document.getElementById('payAmountInput')?.value) || 0;
+    const total = cart.reduce((sum, i) => sum + (i.harga * i.qty), 0);
+    let payInput    = total;
+    let noReferensi = null;
 
-    if (payInput < total) {
-        showToast('Uang pembayaran masih kurang!', 'error');
-        return;
+    if (selectedPaymentMethod === 'cash') {
+        payInput = parseFloat(document.getElementById('payAmountInput')?.value) || 0;
+        if (payInput < total) {
+            showToast('Uang pembayaran tunai masih kurang!', 'error');
+            return;
+        }
+    } else if (selectedPaymentMethod === 'qris') {
+        if (!qrisConfirmed) {
+            openQrisModal();
+            return;
+        }
+        noReferensi = currentQrisRef || ('QRIS-' + Date.now().toString().slice(-8));
+    } else if (selectedPaymentMethod === 'transfer') {
+        const refVal = document.getElementById('transferRefInput')?.value.trim() || '';
+        if (!refVal) {
+            showToast('Masukkan nomor referensi bukti transfer terlebih dahulu!', 'error');
+            document.getElementById('transferRefInput')?.focus();
+            return;
+        }
+        noReferensi = `${selectedTransferBank} - ${refVal}`;
+    } else if (selectedPaymentMethod === 'debit') {
+        const debitVal = document.getElementById('debitRefInput')?.value.trim() || '';
+        if (!debitVal) {
+            showToast('Masukkan nomor kartu / approval code EDC terlebih dahulu!', 'error');
+            document.getElementById('debitRefInput')?.focus();
+            return;
+        }
+        noReferensi = `EDC: ${debitVal}`;
     }
 
     const pelangganId = document.getElementById('cartCustomer')?.value || null;
@@ -767,6 +1118,8 @@ async function processCheckout() {
     const payload = {
         pelanggan_id: pelangganId || null,
         bayar:        payInput,
+        metode_bayar: selectedPaymentMethod,
+        no_referensi: noReferensi,
         items:        cart.map(i => ({ produk_id: i.id, qty: i.qty })),
     };
 
@@ -798,6 +1151,9 @@ async function processCheckout() {
             no_nota:        data.no_nota || `TRX-${Date.now()}`,
             created_at:     data.created_at || new Date().toLocaleString('id-ID'),
             pelanggan_nama: data.pelanggan ? data.pelanggan.nama_pelanggan : namaPelanggan,
+            kasir_nama:     data.kasir_nama || window.CURRENT_USER?.name || 'Kasir Maju Jaya',
+            metode_bayar:   data.metode_bayar || selectedPaymentMethod,
+            no_referensi:   data.no_referensi || noReferensi,
             items:          data.items || cart.map(i => ({ nama: i.nama, harga: i.harga, qty: i.qty })),
             total_harga:    data.total_harga || total,
             bayar:          data.bayar || payInput,
@@ -806,10 +1162,22 @@ async function processCheckout() {
 
         showReceipt(trx);
 
-        // Reset cart
-        cart = [];
-        const payEl = document.getElementById('payAmountInput');
-        if (payEl) payEl.value = '';
+        // Reset cart & payment inputs
+        cart          = [];
+        currentQrisRef = '';
+        qrisConfirmed  = false;
+        const payEl      = document.getElementById('payAmountInput');
+        const trfRefEl   = document.getElementById('transferRefInput');
+        const debitRefEl = document.getElementById('debitRefInput');
+        const qrisBadge  = document.getElementById('qrisStatusBadge');
+        if (payEl)      payEl.value      = '';
+        if (trfRefEl)   trfRefEl.value   = '';
+        if (debitRefEl) debitRefEl.value = '';
+        if (qrisBadge) {
+            qrisBadge.innerText = 'Siap Scan';
+            qrisBadge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-700';
+        }
+        selectPaymentMethod('cash');
         renderCart();
 
         // Refresh data from API
@@ -857,6 +1225,7 @@ function showReceipt(trx) {
         <div class="space-y-0.5 text-[11px]">
             <div class="flex justify-between"><span>No. Nota:</span><span>${trx.no_nota}</span></div>
             <div class="flex justify-between"><span>Tanggal:</span><span>${trx.created_at}</span></div>
+            <div class="flex justify-between"><span>Kasir:</span><span>${trx.kasir_nama || window.CURRENT_USER?.name || 'Kasir Maju Jaya'}</span></div>
             <div class="flex justify-between"><span>Pelanggan:</span><span>${trx.pelanggan_nama || trx.pelanggan?.nama_pelanggan || 'Pelanggan Umum'}</span></div>
         </div>
         <div class="border-b border-dashed border-slate-400 my-2"></div>
@@ -864,6 +1233,8 @@ function showReceipt(trx) {
         <div class="border-b border-dashed border-slate-400 my-2"></div>
         <div class="space-y-0.5 text-[11px]">
             <div class="flex justify-between font-bold text-xs"><span>TOTAL:</span><span>${formatRupiah(trx.total_harga)}</span></div>
+            <div class="flex justify-between"><span>METODE:</span><span class="font-semibold">${formatMetodeBayar(trx.metode_bayar)}</span></div>
+            ${trx.no_referensi ? `<div class="flex justify-between"><span>REF:</span><span>${trx.no_referensi}</span></div>` : ''}
             <div class="flex justify-between"><span>BAYAR:</span><span>${formatRupiah(trx.bayar)}</span></div>
             <div class="flex justify-between"><span>KEMBALI:</span><span>${formatRupiah(trx.kembalian)}</span></div>
         </div>
@@ -1165,6 +1536,8 @@ async function reprintStruk(trxId) {
                 no_nota:        trx.no_nota,
                 created_at:     trx.created_at,
                 pelanggan_nama: pelangganNama,
+                metode_bayar:   trx.metode_bayar || 'cash',
+                no_referensi:   trx.no_referensi || null,
                 items:          items,
                 total_harga:    parseFloat(trx.total_harga),
                 bayar:          parseFloat(trx.bayar),
@@ -1182,6 +1555,8 @@ async function reprintStruk(trxId) {
             no_nota:        trx.no_nota,
             created_at:     trx.created_at,
             pelanggan_nama: trx.pelanggan_nama || (trx.pelanggan && trx.pelanggan.nama_pelanggan) || 'Pelanggan Umum',
+            metode_bayar:   trx.metode_bayar || 'cash',
+            no_referensi:   trx.no_referensi || null,
             items:          trx.items || [],
             total_harga:    parseFloat(trx.total_harga),
             bayar:          parseFloat(trx.bayar),

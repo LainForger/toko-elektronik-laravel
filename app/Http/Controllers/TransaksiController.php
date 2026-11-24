@@ -29,6 +29,8 @@ class TransaksiController extends Controller
                 'total_harga'    => $t->total_harga,
                 'bayar'          => $t->bayar,
                 'kembalian'      => $t->kembalian,
+                'metode_bayar'   => $t->metode_bayar ?? 'cash',
+                'no_referensi'   => $t->no_referensi,
                 'pelanggan_nama' => $t->pelanggan ? $t->pelanggan->nama_pelanggan : 'Pelanggan Umum',
                 'pelanggan'      => $t->pelanggan,
                 'items'          => $t->items->map(function ($item) {
@@ -55,6 +57,8 @@ class TransaksiController extends Controller
             'pelanggan_id' => 'nullable|exists:pelanggans,id',
             'jumlah'       => 'required|integer|min:1',
             'bayar'        => 'required|numeric|min:0',
+            'metode_bayar' => 'nullable|in:cash,qris,transfer,debit',
+            'no_referensi' => 'nullable|string|max:150',
         ]);
 
         $produk = Produk::findOrFail($request->produk_id);
@@ -80,6 +84,8 @@ class TransaksiController extends Controller
                 'total_harga'  => $total_harga,
                 'bayar'        => $request->bayar,
                 'kembalian'    => $kembalian,
+                'metode_bayar' => $request->metode_bayar ?? 'cash',
+                'no_referensi' => $request->no_referensi,
             ]);
 
             $trx->items()->create([

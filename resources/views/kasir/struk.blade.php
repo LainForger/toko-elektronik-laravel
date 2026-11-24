@@ -110,7 +110,7 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-slate-500">Kasir</span>
-                    <span>Kasir Maju Jaya</span>
+                    <span>{{ auth()->user()->name ?? 'Kasir Maju Jaya' }}</span>
                 </div>
             </div>
 
@@ -160,6 +160,16 @@
                     <span>TOTAL TAGIHAN</span>
                     <span>Rp{{ number_format($transaksi->total_harga, 0, ',', '.') }}</span>
                 </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Metode Bayar</span>
+                    <span class="font-semibold">{{ $transaksi->metode_bayar_label }}</span>
+                </div>
+                @if($transaksi->no_referensi)
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">No. Referensi</span>
+                        <span class="font-semibold text-right">{{ $transaksi->no_referensi }}</span>
+                    </div>
+                @endif
                 <div class="flex justify-between">
                     <span class="text-slate-500">Dibayar</span>
                     <span>Rp{{ number_format($transaksi->bayar, 0, ',', '.') }}</span>
