@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Maju Jaya POS — Sistem Kasir Toko Elektronik</title>
+    <title>Swarna POS — Sistem Kasir Toko Elektronik</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-swarna.png') }}">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -75,11 +76,11 @@
             <div class="flex items-center justify-between h-16">
                 <!-- Brand Title -->
                 <div class="flex items-center space-x-3">
-                    <div class="bg-brand-600 p-2 rounded-lg flex items-center justify-center text-white shadow-md">
-                        <i class="fa-solid fa-bolt text-xl"></i>
+                    <div class="bg-white p-1.5 rounded-lg flex items-center justify-center shadow-md w-10 h-10 overflow-hidden">
+                        <img src="{{ asset('images/logo-swarna.png') }}" alt="Logo Swarna" class="w-full h-full object-contain">
                     </div>
                     <div>
-                        <h1 class="font-bold text-lg leading-tight">Maju Jaya POS</h1>
+                        <h1 class="font-bold text-lg leading-tight">Swarna POS</h1>
                         <p class="text-xs text-slate-400">Sistem Kasir Toko Elektronik</p>
                     </div>
                 </div>
@@ -120,13 +121,21 @@
         <!-- Mobile Navigation -->
         <div class="md:hidden bg-slate-800 px-2 pt-2 pb-3 flex space-x-1 overflow-x-auto border-t border-slate-700">
             <button onclick="switchTab('kasir')" id="mobile-nav-kasir"
-                class="mobile-nav-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium text-white bg-brand-600">Kasir</button>
+                class="mobile-nav-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium text-white bg-brand-600 inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-cash-register"></i> Kasir
+            </button>
             <button onclick="switchTab('produk')" id="mobile-nav-produk"
-                class="mobile-nav-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-700">Produk</button>
+                class="mobile-nav-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-700 inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-tv"></i> Produk
+            </button>
             <button onclick="switchTab('pelanggan')" id="mobile-nav-pelanggan"
-                class="mobile-nav-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-700">Pelanggan</button>
+                class="mobile-nav-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-700 inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-users"></i> Pelanggan
+            </button>
             <button onclick="switchTab('riwayat')" id="mobile-nav-riwayat"
-                class="mobile-nav-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-700">Riwayat</button>
+                class="mobile-nav-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:bg-slate-700 inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-receipt"></i> Riwayat
+            </button>
         </div>
     </header>
 
@@ -187,7 +196,7 @@
     <!-- FOOTER -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
-            &copy; 2026 Toko Elektronik Maju Jaya — System Kasir POS v2.0
+            &copy; 2026 Toko Elektronik Swarna — System Kasir POS v2.0
         </div>
     </footer>
 
@@ -229,7 +238,10 @@
 
         // Modal helpers
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            if (typeof focusBarcodeScanner === 'function') focusBarcodeScanner();
+        }
 
         document.addEventListener('DOMContentLoaded', () => { startLiveClock(); });
     </script>

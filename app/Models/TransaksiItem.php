@@ -13,6 +13,7 @@ class TransaksiItem extends Model
         'harga',
         'qty',
         'subtotal',
+        'serial_number',
     ];
 
     public function transaksi()

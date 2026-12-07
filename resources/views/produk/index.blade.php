@@ -62,6 +62,11 @@
                                class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
                     </div>
                 </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Masa Garansi Resmi</label>
+                    <input type="text" name="garansi" placeholder="Garansi Toko 7 Hari, Resmi 1 Tahun" required
+                           class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
                 <button type="submit" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm rounded-xl shadow-md shadow-teal-600/20 transition">
                     <i class="fa-solid fa-plus mr-1"></i> Simpan Produk ke Gudang
                 </button>
@@ -86,6 +91,7 @@
                             <th class="px-4 py-3">Kode SKU</th>
                             <th class="px-4 py-3">Nama Barang</th>
                             <th class="px-4 py-3">Kategori</th>
+                            <th class="px-4 py-3">Garansi</th>
                             <th class="px-4 py-3 text-right">Harga</th>
                             <th class="px-4 py-3 text-center">Stok</th>
                             <th class="px-4 py-3 text-center">Aksi</th>
@@ -101,6 +107,7 @@
                                         {{ $p->kategori->nama_kategori ?? '-' }}
                                     </span>
                                 </td>
+                                <td class="px-4 py-3 text-xs text-emerald-700 font-medium">{{ $p->garansi ?? '-' }}</td>
                                 <td class="px-4 py-3 text-right font-bold text-teal-700">Rp{{ number_format($p->harga, 0, ',', '.') }}</td>
                                 <td class="px-4 py-3 text-center">
                                     <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $p->stok > 5 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' }}">
@@ -119,7 +126,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada data produk.</td>
+                                <td colspan="7" class="px-4 py-8 text-center text-slate-400">Belum ada data produk.</td>
                             </tr>
                         @endforelse
                     </tbody>
