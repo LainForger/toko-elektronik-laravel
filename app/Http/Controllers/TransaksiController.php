@@ -21,26 +21,9 @@ class TransaksiController extends Controller
         $pelanggans = Pelanggan::orderBy('nama_pelanggan')->get();
         $transaksis = Transaksi::with(['items.produk', 'pelanggan'])->latest()->get();
 
-        $transaksisFormatted = $transaksis->map(function ($t) {
-            return [
-                'id'             => $t->id,
-                'no_nota'        => $t->no_nota,
-                'created_at'     => $t->created_at->format('d/m/Y H:i'),
-                'total_harga'    => $t->total_harga,
-                'bayar'          => $t->bayar,
-                'kembalian'      => $t->kembalian,
-                'pelanggan_nama' => $t->pelanggan ? $t->pelanggan->nama_pelanggan : 'Pelanggan Umum',
-                'pelanggan'      => $t->pelanggan,
-                'items'          => $t->items->map(function ($item) {
-                    return [
-                        'nama'     => $item->nama_produk,
-                        'harga'    => $item->harga,
-                        'qty'      => $item->qty,
-                        'subtotal' => $item->subtotal,
-                    ];
-                })->values(),
-            ];
-        })->values();
+        $transaksisFormatted = $transaksis->map(
+            fn (Transaksi $t) => $t->formatForReceipt()
+        )->values();
 
         return view('kasir.index', compact('produks', 'kategoris', 'pelanggans', 'transaksis', 'transaksisFormatted'));
     }
@@ -51,10 +34,11 @@ class TransaksiController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'produk_id'    => 'required|exists:produks,id',
-            'pelanggan_id' => 'nullable|exists:pelanggans,id',
-            'jumlah'       => 'required|integer|min:1',
-            'bayar'        => 'required|numeric|min:0',
+            'produk_id'     => 'required|exists:produks,id',
+            'pelanggan_id'  => 'nullable|exists:pelanggans,id',
+            'jumlah'        => 'required|integer|min:1',
+            'bayar'         => 'required|numeric|min:0',
+            'serial_number' => 'nullable|string|max:255',
         ]);
 
         $produk = Produk::findOrFail($request->produk_id);
@@ -75,19 +59,24 @@ class TransaksiController extends Controller
             $produk->decrement('stok', $request->jumlah);
 
             $trx = Transaksi::create([
-                'no_nota'      => 'TRX-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -6)),
-                'pelanggan_id' => $request->pelanggan_id,
-                'total_harga'  => $total_harga,
-                'bayar'        => $request->bayar,
-                'kembalian'    => $kembalian,
+                'no_nota'        => 'TRX-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -6)),
+                'pelanggan_id'   => $request->pelanggan_id,
+                'subtotal'       => $total_harga,
+                'diskon_tipe'    => 'nominal',
+                'diskon_nilai'   => 0,
+                'diskon_nominal' => 0,
+                'total_harga'    => $total_harga,
+                'bayar'          => $request->bayar,
+                'kembalian'      => $kembalian,
             ]);
 
             $trx->items()->create([
-                'produk_id'   => $produk->id,
-                'nama_produk' => $produk->nama_produk,
-                'harga'       => $produk->harga,
-                'qty'         => $request->jumlah,
-                'subtotal'    => $total_harga,
+                'produk_id'     => $produk->id,
+                'nama_produk'   => $produk->nama_produk,
+                'harga'         => $produk->harga,
+                'qty'           => $request->jumlah,
+                'subtotal'      => $total_harga,
+                'serial_number' => $request->serial_number,
             ]);
 
             return $trx;
