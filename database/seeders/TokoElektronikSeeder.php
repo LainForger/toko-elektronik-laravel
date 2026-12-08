@@ -26,6 +26,7 @@ class TokoElektronikSeeder extends Seeder
             'kategori_id' => $katTv->id,
             'harga'       => 3850000,
             'stok'        => 12,
+            'garansi'     => 'Garansi Toko 7 Hari, Resmi 1 Tahun',
         ]);
 
         $p2 = Produk::create([
@@ -34,6 +35,7 @@ class TokoElektronikSeeder extends Seeder
             'kategori_id' => $katRt->id,
             'harga'       => 4200000,
             'stok'        => 8,
+            'garansi'     => 'Garansi Toko 7 Hari, Resmi Kompresor 5 Tahun',
         ]);
 
         $p3 = Produk::create([
@@ -42,6 +44,7 @@ class TokoElektronikSeeder extends Seeder
             'kategori_id' => $katAc->id,
             'harga'       => 3150000,
             'stok'        => 4,
+            'garansi'     => 'Garansi Toko 7 Hari, Resmi Kompresor 3 Tahun',
         ]);
 
         $p4 = Produk::create([
@@ -50,6 +53,7 @@ class TokoElektronikSeeder extends Seeder
             'kategori_id' => $katRt->id,
             'harga'       => 2750000,
             'stok'        => 6,
+            'garansi'     => 'Garansi Toko 7 Hari, Resmi Motor 3 Tahun',
         ]);
 
         $p5 = Produk::create([
@@ -58,6 +62,7 @@ class TokoElektronikSeeder extends Seeder
             'kategori_id' => $katTv->id,
             'harga'       => 2499000,
             'stok'        => 5,
+            'garansi'     => 'Garansi Toko 7 Hari, Resmi 1 Tahun',
         ]);
 
         $p6 = Produk::create([
@@ -66,6 +71,7 @@ class TokoElektronikSeeder extends Seeder
             'kategori_id' => $katKomp->id,
             'harga'       => 8500000,
             'stok'        => 3,
+            'garansi'     => 'Garansi Toko 7 Hari, Resmi 2 Tahun',
         ]);
 
         // --- Pelanggans ---
@@ -83,20 +89,25 @@ class TokoElektronikSeeder extends Seeder
 
         // --- Sample Transaction ---
         $transaksi = Transaksi::create([
-            'no_nota'      => 'TRX-' . date('Ymd') . '-0001',
-            'pelanggan_id' => $budi->id,
-            'total_harga'  => 2499000,
-            'bayar'        => 3000000,
-            'kembalian'    => 501000,
+            'no_nota'        => 'TRX-' . date('Ymd') . '-0001',
+            'pelanggan_id'   => $budi->id,
+            'subtotal'       => 2499000,
+            'diskon_tipe'    => 'nominal',
+            'diskon_nilai'   => 0,
+            'diskon_nominal' => 0,
+            'total_harga'    => 2499000,
+            'bayar'          => 3000000,
+            'kembalian'      => 501000,
         ]);
 
         TransaksiItem::create([
-            'transaksi_id' => $transaksi->id,
-            'produk_id'    => $p5->id,
-            'nama_produk'  => $p5->nama_produk,
-            'harga'        => $p5->harga,
-            'qty'          => 1,
-            'subtotal'     => $p5->harga * 1,
+            'transaksi_id'  => $transaksi->id,
+            'produk_id'     => $p5->id,
+            'nama_produk'   => $p5->nama_produk,
+            'harga'         => $p5->harga,
+            'qty'           => 1,
+            'subtotal'      => $p5->harga * 1,
+            'serial_number' => 'SN-ELK005-0001',
         ]);
 
         // Decrement stock for the sample transaction

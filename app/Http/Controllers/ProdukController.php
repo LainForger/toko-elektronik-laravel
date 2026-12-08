@@ -23,9 +23,10 @@ class ProdukController extends Controller
             'kategori_id' => 'required|exists:kategoris,id',
             'harga'       => 'required|numeric|min:0',
             'stok'        => 'required|integer|min:0',
+            'garansi'     => 'required|string|max:255',
         ]);
 
-        Produk::create($request->only(['kode_produk', 'nama_produk', 'kategori_id', 'harga', 'stok']));
+        Produk::create($request->only(['kode_produk', 'nama_produk', 'kategori_id', 'harga', 'stok', 'garansi']));
         return redirect()->route('kasir.index')->with('success', 'Produk berhasil ditambahkan.');
     }
 
@@ -37,9 +38,10 @@ class ProdukController extends Controller
             'kategori_id' => 'required|exists:kategoris,id',
             'harga'       => 'required|numeric|min:0',
             'stok'        => 'required|integer|min:0',
+            'garansi'     => 'required|string|max:255',
         ]);
 
-        $produk->update($request->only(['kode_produk', 'nama_produk', 'kategori_id', 'harga', 'stok']));
+        $produk->update($request->only(['kode_produk', 'nama_produk', 'kategori_id', 'harga', 'stok', 'garansi']));
         return redirect()->route('kasir.index')->with('success', 'Produk berhasil diperbarui.');
     }
 

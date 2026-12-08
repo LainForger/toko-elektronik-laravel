@@ -12,6 +12,7 @@ class Produk extends Model
         'kategori_id',
         'harga',
         'stok',
+        'garansi',
     ];
 
     public function kategori()

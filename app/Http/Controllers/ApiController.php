@@ -41,28 +41,7 @@ class ApiController extends Controller
         $transaksis = Transaksi::with(['pelanggan', 'items.produk'])
             ->latest()
             ->get()
-            ->map(function ($t) {
-                return [
-                    'id'             => $t->id,
-                    'no_nota'        => $t->no_nota,
-                    'created_at'     => $t->created_at->format('d/m/Y H:i'),
-                    'total_harga'    => $t->total_harga,
-                    'bayar'          => $t->bayar,
-                    'kembalian'      => $t->kembalian,
-                    'metode_bayar'   => $t->metode_bayar ?? 'cash',
-                    'no_referensi'   => $t->no_referensi,
-                    'pelanggan_nama' => $t->pelanggan ? $t->pelanggan->nama_pelanggan : 'Pelanggan Umum',
-                    'pelanggan'      => $t->pelanggan,
-                    'items'          => $t->items->map(function ($item) {
-                        return [
-                            'nama'     => $item->nama_produk,
-                            'harga'    => $item->harga,
-                            'qty'      => $item->qty,
-                            'subtotal' => $item->subtotal,
-                        ];
-                    }),
-                ];
-            });
+            ->map(fn (Transaksi $t) => $t->formatForReceipt());
 
         return response()->json($transaksis);
     }
@@ -75,50 +54,36 @@ class ApiController extends Controller
     {
         $t = Transaksi::with(['pelanggan', 'items.produk'])->findOrFail($id);
 
-        return response()->json([
-            'id'             => $t->id,
-            'no_nota'        => $t->no_nota,
-            'created_at'     => $t->created_at->format('d/m/Y H:i:s'),
-            'total_harga'    => $t->total_harga,
-            'bayar'          => $t->bayar,
-            'kembalian'      => $t->kembalian,
-            'metode_bayar'   => $t->metode_bayar ?? 'cash',
-            'no_referensi'   => $t->no_referensi,
-            'pelanggan_nama' => $t->pelanggan ? $t->pelanggan->nama_pelanggan : 'Pelanggan Umum',
-            'pelanggan'      => $t->pelanggan,
-            'items'          => $t->items->map(function ($item) {
-                return [
-                    'nama'     => $item->nama_produk,
-                    'harga'    => $item->harga,
-                    'qty'      => $item->qty,
-                    'subtotal' => $item->subtotal,
-                ];
-            }),
-        ]);
+        return response()->json($t->formatForReceipt('d/m/Y H:i:s'));
     }
 
     /**
      * POST /api/transaksi
      * Multi-item checkout endpoint.
      *
-     * Body: { pelanggan_id, bayar, items: [{ produk_id, qty }] }
+     * Body: { pelanggan_id, bayar, metode_bayar, no_referensi, diskon_tipe, diskon_nilai, items: [{ produk_id, qty, serial_number }] }
      */
     public function checkout(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'pelanggan_id'        => 'nullable|exists:pelanggans,id',
-            'bayar'               => 'nullable|numeric|min:0',
-            'metode_bayar'        => 'nullable|in:cash,qris,transfer,debit',
-            'no_referensi'        => 'nullable|string|max:150',
-            'items'               => 'required|array|min:1',
-            'items.*.produk_id'   => 'required|exists:produks,id',
-            'items.*.qty'         => 'required|integer|min:1',
+            'pelanggan_id'          => 'nullable|exists:pelanggans,id',
+            'bayar'                 => 'nullable|numeric|min:0',
+            'metode_bayar'          => 'nullable|in:cash,qris,transfer,debit',
+            'no_referensi'          => 'nullable|string|max:150',
+            'diskon_tipe'           => 'nullable|in:nominal,persen',
+            'diskon_nilai'          => 'nullable|numeric|min:0',
+            'items'                 => 'required|array|min:1',
+            'items.*.produk_id'     => 'required|exists:produks,id',
+            'items.*.qty'           => 'required|integer|min:1',
+            'items.*.serial_number' => 'required|string|max:255',
         ]);
 
         $items       = $validated['items'];
         $pelangganId = $validated['pelanggan_id'] ?? null;
         $metodeBayar = $validated['metode_bayar'] ?? 'cash';
         $noReferensi = isset($validated['no_referensi']) ? trim($validated['no_referensi']) : null;
+        $diskonTipe  = $validated['diskon_tipe'] ?? 'nominal';
+        $diskonNilai = (float) ($validated['diskon_nilai'] ?? 0);
 
         if ($metodeBayar === 'transfer' && empty($noReferensi)) {
             return response()->json([
@@ -132,9 +97,9 @@ class ApiController extends Controller
             ], 422);
         }
 
-        // Calculate total & validate stock
-        $totalHarga = 0;
-        $produks    = [];
+        // Calculate subtotal & validate stock
+        $subtotalHarga = 0;
+        $produks       = [];
         foreach ($items as $item) {
             $produk = Produk::findOrFail($item['produk_id']);
             if ($produk->stok < $item['qty']) {
@@ -142,9 +107,38 @@ class ApiController extends Controller
                     'message' => "Stok {$produk->nama_produk} tidak mencukupi! (tersisa {$produk->stok} unit)"
                 ], 422);
             }
-            $produks[] = ['model' => $produk, 'qty' => $item['qty']];
-            $totalHarga += $produk->harga * $item['qty'];
+            $serialNumber = trim($item['serial_number']);
+            if ($serialNumber === '') {
+                return response()->json([
+                    'message' => "Nomor Seri / SN untuk {$produk->nama_produk} wajib diisi!"
+                ], 422);
+            }
+            $produks[] = [
+                'model'         => $produk,
+                'qty'           => $item['qty'],
+                'serial_number' => $serialNumber,
+            ];
+            $subtotalHarga += $produk->harga * $item['qty'];
         }
+
+        // Calculate discount & final total
+        if ($diskonTipe === 'persen') {
+            if ($diskonNilai > 100) {
+                return response()->json([
+                    'message' => 'Diskon persentase maksimal 100%!'
+                ], 422);
+            }
+            $diskonNominal = (int) round($subtotalHarga * ($diskonNilai / 100));
+        } else {
+            if ($diskonNilai > $subtotalHarga) {
+                return response()->json([
+                    'message' => 'Nominal diskon tidak boleh melebihi subtotal belanja!'
+                ], 422);
+            }
+            $diskonNominal = (int) round($diskonNilai);
+        }
+
+        $totalHarga = max(0, $subtotalHarga - $diskonNominal);
 
         if ($metodeBayar === 'cash') {
             $bayar = (float) ($validated['bayar'] ?? 0);
@@ -164,19 +158,36 @@ class ApiController extends Controller
 
         $noNota = 'TRX-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -6));
 
-        $trx          = null;
-        $receiptItems = [];
+        $trx = null;
 
-        DB::transaction(function () use ($produks, $pelangganId, $bayar, $totalHarga, $kembalian, $metodeBayar, $noReferensi, $noNota, &$trx, &$receiptItems) {
+        DB::transaction(function () use (
+            $produks,
+            $pelangganId,
+            $subtotalHarga,
+            $diskonTipe,
+            $diskonNilai,
+            $diskonNominal,
+            $totalHarga,
+            $bayar,
+            $kembalian,
+            $metodeBayar,
+            $noReferensi,
+            $noNota,
+            &$trx
+        ) {
             // 1. Create main transaction record
             $trx = Transaksi::create([
-                'no_nota'      => $noNota,
-                'pelanggan_id' => $pelangganId,
-                'total_harga'  => $totalHarga,
-                'bayar'        => $bayar,
-                'kembalian'    => $kembalian,
-                'metode_bayar' => $metodeBayar,
-                'no_referensi' => $noReferensi,
+                'no_nota'        => $noNota,
+                'pelanggan_id'   => $pelangganId,
+                'subtotal'       => $subtotalHarga,
+                'diskon_tipe'    => $diskonTipe,
+                'diskon_nilai'   => $diskonNilai,
+                'diskon_nominal' => $diskonNominal,
+                'total_harga'    => $totalHarga,
+                'bayar'          => $bayar,
+                'kembalian'      => $kembalian,
+                'metode_bayar'   => $metodeBayar,
+                'no_referensi'   => $noReferensi,
             ]);
 
             // 2. Decrement stock and insert transaction items
@@ -188,38 +199,19 @@ class ApiController extends Controller
                 $produk->decrement('stok', $qty);
 
                 $trx->items()->create([
-                    'produk_id'   => $produk->id,
-                    'nama_produk' => $produk->nama_produk,
-                    'harga'       => $produk->harga,
-                    'qty'         => $qty,
-                    'subtotal'    => $subtotal,
+                    'produk_id'     => $produk->id,
+                    'nama_produk'   => $produk->nama_produk,
+                    'harga'         => $produk->harga,
+                    'qty'           => $qty,
+                    'subtotal'      => $subtotal,
+                    'serial_number' => $entry['serial_number'],
                 ]);
-
-                $receiptItems[] = [
-                    'nama'     => $produk->nama_produk,
-                    'harga'    => $produk->harga,
-                    'qty'      => $qty,
-                    'subtotal' => $subtotal,
-                ];
             }
         });
 
-        $trx->load(['pelanggan', 'items']);
+        $trx->load(['pelanggan', 'items.produk']);
 
-        return response()->json([
-            'id'             => $trx->id,
-            'no_nota'        => $noNota,
-            'created_at'     => $trx->created_at->format('d/m/Y H:i'),
-            'total_harga'    => $totalHarga,
-            'bayar'          => $bayar,
-            'kembalian'      => $kembalian,
-            'metode_bayar'   => $metodeBayar,
-            'no_referensi'   => $noReferensi,
-            'kasir_nama'     => auth()->user()?->name ?? 'Kasir Maju Jaya',
-            'pelanggan_nama' => $trx->pelanggan ? $trx->pelanggan->nama_pelanggan : 'Pelanggan Umum',
-            'pelanggan'      => $trx->pelanggan,
-            'items'          => $receiptItems,
-        ], 201);
+        return response()->json($trx->formatForReceipt(), 201);
     }
 
     /**

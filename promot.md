@@ -74,7 +74,7 @@ TUGAS SAYA (Implementasikan fitur berikut):
 
 3. Fitur Potongan Diskon:
    - Tambahkan input diskon belanja di kasir (potongan nominal Rupiah atau persentase %). Total tagihan otomatis terpotong dan nilai diskon tercantum di struk.
-
+ 
 4. Menu Pilihan Nota Digital (Kirim via WhatsApp - Opsional):
    - Struk cetak fisik thermal tetap menjadi cetakan utama.
    - Namun, pada modal struk pembayaran, tambahkan tombol pilihan opsional: "Kirim Nota Digital (WhatsApp)".

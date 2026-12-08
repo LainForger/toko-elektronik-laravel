@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Login — Maju Jaya POS</title>
+    <title>Login — Swarna POS</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-swarna.png') }}">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -54,11 +55,11 @@
 
             <div class="relative z-10">
                 <div class="inline-flex items-center gap-3 mb-6">
-                    <div class="w-11 h-11 rounded-xl bg-brand-600 flex items-center justify-center shadow-lg shadow-brand-600/40">
-                        <i class="fa-solid fa-bolt text-xl text-white"></i>
+                    <div class="w-11 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-lg overflow-hidden">
+                        <img src="{{ asset('images/logo-swarna.png') }}" alt="Logo Swarna" class="w-full h-full object-contain">
                     </div>
                     <div>
-                        <h1 class="font-extrabold text-lg tracking-tight leading-none">Maju Jaya POS</h1>
+                        <h1 class="font-extrabold text-lg tracking-tight leading-none">Swarna POS</h1>
                         <p class="text-xs text-slate-400 mt-1">Sistem Kasir Toko Elektronik</p>
                     </div>
                 </div>
@@ -84,7 +85,7 @@
                     </span>
                     <span>Multi-Metode Pembayaran Terintegrasi</span>
                 </div>
-                <p class="text-[11px] text-slate-500 pt-2">&copy; {{ date('Y') }} Toko Elektronik Maju Jaya</p>
+                <p class="text-[11px] text-slate-500 pt-2">&copy; {{ date('Y') }} Toko Elektronik Swarna</p>
             </div>
         </div>
 
